@@ -2,9 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#070b14">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="МАЯК">
 <title>МАЯК</title>
@@ -13,8 +14,8 @@
 <link rel="apple-touch-icon" href="./icon.svg">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:84px}
-.header{position:sticky;top:0;z-index:100;background:rgba(7,11,20,.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(56,189,248,.22);padding:10px 12px}
+body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.header{position:sticky;top:0;z-index:100;background:rgba(7,11,20,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(56,189,248,.22);padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
 .brand{font-weight:900;font-size:18px;color:#38bdf8;display:flex;align-items:center;gap:6px;letter-spacing:.5px}
 .lighthouse-ico{width:26px;height:26px;flex-shrink:0;filter:drop-shadow(0 0 6px rgba(56,189,248,.65))}
@@ -26,15 +27,17 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
 .net-pill.off{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.35)}
 .top-actions{display:flex;align-items:center;gap:6px;max-width:52%}
 .gps-pill{background:#0f172a;border:1px solid rgba(56,189,248,.35);color:#e2e8f0;padding:5px 10px;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gps-pill:active{border-color:#38bdf8}
 .install-pill{background:rgba(56,189,248,.18);border:1px solid #38bdf8;color:#38bdf8;padding:5px 9px;border-radius:14px;font-size:11px;font-weight:800;cursor:pointer;display:none;white-space:nowrap}
 
-.cache-bar{display:flex;justify-content:space-between;align-items:center;background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:5px 10px;margin-bottom:8px;font-size:11px;color:#94a3b8}
-.sync-btn{background:rgba(56,189,248,.15);color:#38bdf8;border:1px solid rgba(56,189,248,.35);border-radius:8px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer}
+.cache-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:5px 10px;margin-bottom:8px;font-size:11px;color:#94a3b8}
+.sync-btn{background:rgba(56,189,248,.15);color:#38bdf8;border:1px solid rgba(56,189,248,.35);border-radius:8px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
 .sync-btn:active{opacity:.7}
+.sync-btn:disabled{opacity:.5;cursor:default}
 
 .cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .cats::-webkit-scrollbar{display:none}
-.cat{padding:7px 12px;border-radius:18px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;background:#0f172a;border:1px solid #1e293b;color:#94a3b8}
+.cat{padding:7px 12px;border-radius:18px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;background:#0f172a;border:1px solid #1e293b;color:#94a3b8;transition:all .15s}
 .cat.active{background:#0284c7;border-color:#38bdf8;color:#fff;box-shadow:0 0 12px rgba(56,189,248,.35)}
 
 .radar-wrap{display:flex;flex-direction:column;align-items:center;padding:12px 12px 6px}
@@ -44,11 +47,12 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
 .r-ring.r2{width:142px;height:142px}
 .r-cross-h{position:absolute;top:50%;left:0;right:0;height:1px;background:rgba(56,189,248,.15)}
 .r-cross-v{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(56,189,248,.15)}
-.r-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(56,189,248,.34) 0deg,transparent 75deg);animation:spin 4.5s linear infinite}
+.r-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(56,189,248,.34) 0deg,transparent 75deg);animation:spin 4.5s linear infinite;will-change:transform}
 .r-center-lh{position:absolute;top:50%;left:50%;width:28px;height:28px;transform:translate(-50%,-54%);z-index:5;pointer-events:none;filter:drop-shadow(0 0 8px rgba(56,189,248,.95))}
-.r-blip{position:absolute;width:24px;height:24px;border-radius:50%;background:#0f172a;border:1.5px solid #38bdf8;display:flex;align-items:center;justify-content:center;font-size:12px;transform:translate(-50%,-50%);z-index:6;cursor:pointer;box-shadow:0 0 10px rgba(56,189,248,.8)}
+.r-blip{position:absolute;width:24px;height:24px;border-radius:50%;background:#0f172a;border:1.5px solid #38bdf8;display:flex;align-items:center;justify-content:center;font-size:12px;transform:translate(-50%,-50%);z-index:6;cursor:pointer;box-shadow:0 0 10px rgba(56,189,248,.8);transition:transform .15s}
+.r-blip:active{transform:translate(-50%,-50%) scale(1.15)}
 .r-blip.queued{border-color:#fbbf24;box-shadow:0 0 10px rgba(251,191,36,.8)}
-.r-lbl{position:absolute;font-size:9px;color:#475569;font-weight:700}
+.r-lbl{position:absolute;font-size:9px;color:#475569;font-weight:700;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 .radius-bar{display:flex;gap:8px;margin-top:10px;align-items:center;justify-content:center}
@@ -57,8 +61,8 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
 
 .feed{padding:10px 12px;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .feed-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#94a3b8;padding:0 2px}
-.card{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:border-color .2s}
-.card.hl{border-color:#38bdf8;box-shadow:0 0 18px rgba(56,189,248,.25)}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:border-color .2s,box-shadow .2s}
+.card.hl{border-color:#38bdf8;box-shadow:0 0 18px rgba(56,189,248,.35)}
 .card.queued-card{border-color:rgba(251,191,36,.45)}
 .c-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px}
 .c-top-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -70,38 +74,42 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
 .btn-x{background:#1e293b;color:#94a3b8;border:1px solid #334155;width:26px;height:26px;border-radius:50%;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .btn-x:active{background:#334155;color:#fff}
 .c-title{font-size:17px;font-weight:800;color:#fff;margin-bottom:6px;line-height:1.3;word-break:break-word}
-.c-desc{font-size:14px;color:#cbd5e1;line-height:1.45;margin-bottom:10px;word-break:break-word}
+.c-desc{font-size:14px;color:#cbd5e1;line-height:1.45;margin-bottom:10px;word-break:break-word;white-space:pre-line}
 .c-place{font-size:13px;color:#94a3b8;margin-bottom:10px;display:flex;align-items:center;gap:5px}
 .c-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #1e293b;padding-top:10px}
-.c-timer{font-size:12px;color:#fbbf24;font-weight:600}
+.c-timer{font-size:12px;color:#fbbf24;font-weight:600;white-space:nowrap}
 .c-actions{display:flex;gap:6px;align-items:center}
 .btn-nick{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:none;padding:8px 12px;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer}
+.btn-nick:active{opacity:.85}
 .btn-del{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.35);padding:7px 10px;border-radius:11px;font-size:12px;font-weight:600;cursor:pointer}
+.btn-del:active{background:rgba(239,68,68,.28)}
 
-.bottom-bar{position:fixed;bottom:12px;left:12px;right:12px;z-index:100;max-width:536px;margin:0 auto}
+.bottom-bar{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;z-index:100;max-width:536px;margin:0 auto}
 .btn-add{width:100%;padding:14px;border-radius:16px;border:none;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 24px rgba(2,132,199,.45);display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-add:active{transform:scale(.99)}
 
-.modal{position:fixed;inset:0;z-index:200;background:rgba(2,6,23,.86);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center}
+.modal{position:fixed;inset:0;z-index:200;background:rgba(2,6,23,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center}
 .modal.open{display:flex}
-.sheet{width:100%;max-width:520px;background:#0f172a;border-top:1px solid rgba(56,189,248,.35);border-radius:22px 22px 0 0;padding:18px;max-height:90vh;overflow-y:auto}
+.sheet{width:100%;max-width:520px;background:#0f172a;border-top:1px solid rgba(56,189,248,.35);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto}
 .sheet h3{font-size:18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
 .close{background:#1e293b;border:none;color:#cbd5e1;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer}
 .fld{margin-bottom:12px}
 .fld label{display:block;font-size:12px;color:#94a3b8;margin-bottom:5px}
 .fld input,.fld select,.fld textarea{width:100%;background:#1e293b;border:1px solid #334155;border-radius:11px;padding:11px;color:#fff;font-size:15px;outline:none}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:#38bdf8}
 .fld textarea{height:76px;resize:none}
 .note-box{font-size:12px;color:#93c5fd;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.28);padding:8px 10px;border-radius:10px;margin-bottom:12px}
-.toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:300;background:#10b981;color:#022c22;font-weight:800;padding:8px 16px;border-radius:20px;font-size:13px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.toast{position:fixed;top:calc(68px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:300;background:#10b981;color:#022c22;font-weight:800;padding:8px 16px;border-radius:20px;font-size:13px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.5);max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
 
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <div class="header">
   <div class="top-row">
     <div class="brand">
-      <svg class="lighthouse-ico" viewBox="0 0 64 64" fill="none">
+      <svg class="lighthouse-ico" viewBox="0 0 64 64" fill="none" aria-hidden="true">
         <g class="lh-beam">
           <polygon points="32,17 64,4 64,30" fill="#38bdf8" opacity="0.45"/>
           <polygon points="32,17 0,4 0,30" fill="#38bdf8" opacity="0.45"/>
@@ -118,25 +126,25 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
       <span id="netBadge" class="net-pill on">● Сеть ОК</span>
     </div>
     <div class="top-actions">
-      <button class="install-pill" id="installBtn">📲 Установить</button>
-      <div class="gps-pill" id="locBtn">🎯 GPS...</div>
+      <button type="button" class="install-pill" id="installBtn">📲 Установить</button>
+      <button type="button" class="gps-pill" id="locBtn" aria-label="Выбрать местоположение">🎯 GPS...</button>
     </div>
   </div>
   <div class="cache-bar">
     <span id="cacheInfo">🛡 Защищённый кэш: актуален</span>
-    <button class="sync-btn" id="syncBtn">↻ Обновить</button>
+    <button type="button" class="sync-btn" id="syncBtn">↻ Обновить</button>
   </div>
   <div class="cats" id="catBar">
-    <div class="cat active" data-cat="all">Все</div>
-    <div class="cat" data-cat="ride">🚗 Попутчики</div>
-    <div class="cat" data-cat="help">🛠 Помощь</div>
-    <div class="cat" data-cat="swap">📦 Обмен</div>
-    <div class="cat" data-cat="trade">🏷 Отдам / Продам</div>
+    <button type="button" class="cat active" data-cat="all">Все</button>
+    <button type="button" class="cat" data-cat="ride">🚗 Попутчики</button>
+    <button type="button" class="cat" data-cat="help">🛠 Помощь</button>
+    <button type="button" class="cat" data-cat="swap">📦 Обмен</button>
+    <button type="button" class="cat" data-cat="trade">🏷 Отдам / Продам</button>
   </div>
 </div>
 
 <div class="radar-wrap">
-  <div class="radar" id="radar">
+  <div class="radar" id="radar" aria-label="Радар сигналов поблизости">
     <div class="r-sweep"></div>
     <div class="r-ring r1"></div>
     <div class="r-ring r2"></div>
@@ -146,7 +154,7 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
     <span class="r-lbl" style="bottom:6px;left:50%;transform:translateX(-50%)">Ю</span>
     <span class="r-lbl" style="left:8px;top:50%;transform:translateY(-50%)">З</span>
     <span class="r-lbl" style="right:8px;top:50%;transform:translateY(-50%)">В</span>
-    <svg class="r-center-lh" viewBox="0 0 64 64" fill="none">
+    <svg class="r-center-lh" viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <polygon points="32,17 62,6 62,28" fill="#38bdf8" opacity="0.45"/>
       <polygon points="32,17 2,6 2,28" fill="#38bdf8" opacity="0.45"/>
       <path d="M24 56 L27.5 22 H36.5 L40 56 Z" fill="#f8fafc"/>
@@ -160,9 +168,9 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
   </div>
   <div class="radius-bar" id="radBar">
     <span style="font-size:12px;color:#64748b">Радиус:</span>
-    <button class="rad-btn" data-r="5">5 км</button>
-    <button class="rad-btn active" data-r="30">30 км</button>
-    <button class="rad-btn" data-r="200">200 км</button>
+    <button type="button" class="rad-btn" data-r="5">5 км</button>
+    <button type="button" class="rad-btn active" data-r="30">30 км</button>
+    <button type="button" class="rad-btn" data-r="200">200 км</button>
   </div>
 </div>
 
@@ -175,8 +183,8 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
 </div>
 
 <div class="bottom-bar">
-  <button class="btn-add" id="openAdd">
-    <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+  <button type="button" class="btn-add" id="openAdd">
+    <svg width="20" height="20" viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <polygon points="32,17 64,4 64,30" fill="#fde047" opacity="0.7"/>
       <polygon points="32,17 0,4 0,30" fill="#fde047" opacity="0.7"/>
       <path d="M24 56 L27.5 22 H36.5 L40 56 Z" fill="#ffffff"/>
@@ -188,12 +196,12 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
   </button>
 </div>
 
-<div class="modal" id="addModal">
+<div class="modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
   <div class="sheet">
-    <h3>Новый маяк <button class="close" onclick="closeModal('addModal')">✕</button></h3>
+    <h3 id="addModalTitle">Новый маяк <button type="button" class="close" data-close="addModal" aria-label="Закрыть">✕</button></h3>
     <div class="note-box">📡 При слабом или пропавшем интернете маяк встанет в очередь и отправится автоматически при появлении сети.</div>
     <div class="fld">
-      <label>Категория</label>
+      <label for="fCat">Категория</label>
       <select id="fCat">
         <option value="ride">🚗 Попутчики</option>
         <option value="help">🛠 Помощь</option>
@@ -202,58 +210,59 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
       </select>
     </div>
     <div class="fld">
-      <label>Короткий заголовок</label>
+      <label for="fTitle">Короткий заголовок</label>
       <input id="fTitle" maxlength="55" placeholder="Напр.: Еду в Екатеринбург, 2 места">
     </div>
     <div class="fld">
-      <label>Подробности</label>
+      <label for="fDesc">Подробности</label>
       <textarea id="fDesc" maxlength="250" placeholder="Во сколько выезд, ориентир, детали..."></textarea>
     </div>
     <div class="fld">
-      <label>Улица или ориентир (не точный дом)</label>
+      <label for="fPlace">Улица или ориентир (не точный дом)</label>
       <input id="fPlace" maxlength="60" placeholder="Напр.: Центр, район автостанции">
     </div>
     <div style="display:flex;gap:8px">
       <div class="fld" style="flex:1">
-        <label>Мессенджер</label>
+        <label for="fNet">Мессенджер</label>
         <select id="fNet">
           <option value="max" selected>MAX</option>
           <option value="vk">ВКонтакте</option>
         </select>
       </div>
       <div class="fld" style="flex:1.4">
-        <label>Ник (без телефонов и ссылок)</label>
+        <label for="fNick">Ник (без телефонов и ссылок)</label>
         <input id="fNick" maxlength="32" placeholder="@username">
       </div>
     </div>
     <div class="fld">
-      <label>Время жизни сигнала</label>
+      <label for="fTtl">Время жизни сигнала</label>
       <select id="fTtl">
         <option value="30">30 минут</option>
         <option value="60" selected>1 час</option>
         <option value="120">2 часа</option>
       </select>
     </div>
-    <button class="btn-add" id="saveBtn">🚀 Поставить в кэш / эфир</button>
+    <button type="button" class="btn-add" id="saveBtn">🚀 Поставить в кэш / эфир</button>
   </div>
 </div>
 
-<div class="modal" id="cityModal">
+<div class="modal" id="cityModal" role="dialog" aria-modal="true" aria-labelledby="cityModalTitle">
   <div class="sheet">
-    <h3>Где вы находитесь? <button class="close" onclick="closeModal('cityModal')">✕</button></h3>
-    <button class="btn-add" style="margin-bottom:12px;background:#059669" onclick="detectGPS(false)">🎯 Определить по GPS автоматически</button>
+    <h3 id="cityModalTitle">Где вы находитесь? <button type="button" class="close" data-close="cityModal" aria-label="Закрыть">✕</button></h3>
+    <button type="button" class="btn-add" style="margin-bottom:12px;background:#059669" id="gpsDetectBtn">🎯 Определить по GPS автоматически</button>
     <div class="fld">
-      <label>Или выберите населённый пункт РФ</label>
+      <label for="manualCity">Или выберите населённый пункт РФ</label>
       <input id="manualCity" list="ruCities" placeholder="Начните вводить город или село...">
       <datalist id="ruCities"></datalist>
     </div>
-    <button class="btn-add" onclick="applyManualCity()">Сохранить точку</button>
+    <button type="button" class="btn-add" id="saveCityBtn">Сохранить точку</button>
   </div>
 </div>
 
 <script>
 (() => {
   const FB_URL = 'https://mayaklive-default-rtdb.firebaseio.com';
+  const FETCH_TIMEOUT_MS = 8000;
 
   const CATS = Object.freeze({
     ride: {icon:'🚗', name:'Попутчики'},
@@ -286,7 +295,14 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
     localStorage.setItem(DEVICE_KEY, deviceId);
   }
 
-  let myLoc = JSON.parse(localStorage.getItem('mayak_radar_loc') || 'null') || {lat:56.0536, lng:60.2336, name:'Верхний Уфалей'};
+  let myLoc = {lat:56.0536, lng:60.2336, name:'Верхний Уфалей'};
+  try{
+    const savedLoc = JSON.parse(localStorage.getItem('mayak_radar_loc') || 'null');
+    if(savedLoc && typeof savedLoc.lat === 'number' && typeof savedLoc.lng === 'number' && savedLoc.name){
+      myLoc = savedLoc;
+    }
+  } catch(e){}
+
   let lastSyncTs = Number(localStorage.getItem('mayak_last_sync') || 0);
   let lastPostTs = Number(localStorage.getItem('mayak_last_post') || 0);
   let activeCat = 'all';
@@ -330,6 +346,23 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
     }
   }
 
+  function readAliveCache(){
+    const now = Date.now();
+    const checked = readSignedCache();
+    if(checked === null){
+      saveSignedCache([]);
+      return [];
+    }
+    const alive = checked.filter(s => s && typeof s.exp === 'number' && s.exp > now && s.exp - now <= 130 * 60000);
+    if(alive.length !== checked.length) saveSignedCache(alive);
+    return alive;
+  }
+
+  function getVisibleCache(){
+    const hiddenMap = getHiddenMap();
+    return readAliveCache().filter(s => !hiddenMap[String(s.id)]);
+  }
+
   function esc(str){
     return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
@@ -353,7 +386,33 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
     const t = document.getElementById('toast');
     t.textContent = msg; t.style.display = 'block';
     clearTimeout(t._tid);
-    t._tid = setTimeout(()=> t.style.display = 'none', 2500);
+    t._tid = setTimeout(()=> t.style.display = 'none', 2600);
+  }
+
+  async function copyTextSafe(text){
+    if(navigator.clipboard && window.isSecureContext){
+      try{
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch(e){}
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    let ok = false;
+    try{ ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function fetchWithTimeout(url, options = {}, timeout = FETCH_TIMEOUT_MS){
+    const controller = new AbortController();
+    const id = setTimeout(() => controller.abort(), timeout);
+    return fetch(url, {...options, signal: controller.signal}).finally(() => clearTimeout(id));
   }
 
   function getNetQuality(){
@@ -401,7 +460,7 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
   }
 
   async function pushBeaconToFirebase(s){
-    const res = await fetch(`${FB_URL}/beacons/${encodeURIComponent(s.id)}.json`, {
+    const res = await fetchWithTimeout(`${FB_URL}/beacons/${encodeURIComponent(s.id)}.json`, {
       method: 'PUT',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(toCloudPayload(s))
@@ -411,7 +470,7 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
 
   async function deleteBeaconFromFirebase(id){
     try{
-      await fetch(`${FB_URL}/beacons/${encodeURIComponent(id)}.json`, {method: 'DELETE'});
+      await fetchWithTimeout(`${FB_URL}/beacons/${encodeURIComponent(id)}.json`, {method: 'DELETE'});
     } catch(e){}
   }
 
@@ -425,9 +484,13 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
     }
 
     syncInProgress = true;
+    const syncBtn = document.getElementById('syncBtn');
+    syncBtn.disabled = true;
+    syncBtn.textContent = '↻ ...';
+
     try{
       const now = Date.now();
-      let localList = getCache();
+      let localList = readAliveCache();
       let flushed = 0;
 
       for(let i = 0; i < localList.length; i++){
@@ -441,7 +504,7 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
         }
       }
 
-      const res = await fetch(`${FB_URL}/beacons.json?t=${now}`);
+      const res = await fetchWithTimeout(`${FB_URL}/beacons.json?t=${now}`);
       if(!res.ok) throw new Error('FB read error');
       const remoteData = await res.json();
 
@@ -488,13 +551,15 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
       render();
 
       if(flushed > 0) toast(`Отправлено из очереди в эфир: ${flushed}`);
-      else if(manual) toast('Эфир Firebase синхронизирован');
+      else if(manual) toast('Эфир обновлён');
     } catch(e){
       fbError = true;
       updateNetUI();
       if(manual) toast('Не удалось связаться с базой — показан кэш');
     } finally {
       syncInProgress = false;
+      syncBtn.disabled = false;
+      syncBtn.textContent = '↻ Обновить';
     }
   }
 
@@ -509,19 +574,6 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
     } catch(e){
       return {};
     }
-  }
-
-  function getCache(){
-    const now = Date.now();
-    const hiddenMap = getHiddenMap();
-    const checked = readSignedCache();
-    if(checked === null){
-      saveSignedCache([]);
-      return [];
-    }
-    const alive = checked.filter(s => s && typeof s.exp === 'number' && s.exp > now && s.exp - now <= 130*60000);
-    if(alive.length !== checked.length) saveSignedCache(alive);
-    return alive.filter(s => !hiddenMap[String(s.id)]);
   }
 
   function calcDist(lat1, lon1, lat2, lon2){
@@ -545,7 +597,7 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
   function render(){
     updateNetUI();
     document.getElementById('locBtn').textContent = '📍 ' + myLoc.name;
-    let list = getCache().map(s => ({...s, dist: calcDist(myLoc.lat, myLoc.lng, s.lat, s.lng)}));
+    let list = getVisibleCache().map(s => ({...s, dist: calcDist(myLoc.lat, myLoc.lng, s.lat, s.lng)}));
     if(activeCat !== 'all') list = list.filter(s => s.cat === activeCat);
     list = list.filter(s => s.dist <= maxRad).sort((a,b) => a.dist - b.dist);
 
@@ -582,25 +634,30 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
             ${stBadge}
             <span class="c-dist">📏 ${fmtDist(s.dist)}</span>
           </div>
-          ${!s.mine ? `<button class="btn-x" data-hide="${esc(s.id)}" data-exp="${s.exp}" title="Убрать карточку">✕</button>` : ''}
+          ${!s.mine ? `<button type="button" class="btn-x" data-hide="${esc(s.id)}" data-exp="${s.exp}" title="Убрать карточку" aria-label="Убрать карточку">✕</button>` : ''}
         </div>
         <div class="c-title">${esc(s.title)}</div>
-        <div class="c-desc">${esc(s.desc)}</div>
+        ${s.desc ? `<div class="c-desc">${esc(s.desc)}</div>` : ''}
         <div class="c-place">📍 ${esc(s.place)}</div>
         <div class="c-foot">
           <span class="c-timer">⏳ ${fmtLeft(s.exp)}</span>
           <div class="c-actions">
-            <button class="btn-nick" data-nick="${esc(s.nick)}" data-net="${netLabel}">📋 ${netLabel}: ${esc(s.nick)}</button>
-            ${s.mine ? `<button class="btn-del" data-del="${esc(s.id)}" title="Погасить свой маяк">🗑</button>` : ''}
+            <button type="button" class="btn-nick" data-nick="${esc(s.nick)}" data-net="${netLabel}">📋 ${netLabel}: ${esc(s.nick)}</button>
+            ${s.mine ? `<button type="button" class="btn-del" data-del="${esc(s.id)}" title="Погасить свой маяк" aria-label="Погасить свой маяк">🗑</button>` : ''}
           </div>
         </div>
       </div>`;
     }).join('');
   }
 
+  function closeModal(id){
+    const el = document.getElementById(id);
+    if(el) el.classList.remove('open');
+  }
+
   function detectGPS(silent=false){
     if(!navigator.geolocation){
-      if(!silent) toast('GPS недоступен');
+      if(!silent) toast('GPS недоступен на этом устройстве');
       return;
     }
     if(!silent) toast('Ищу спутники GPS...');
@@ -617,28 +674,36 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
       });
       myLoc = {lat, lng, name: minD < 25 ? nearest.n : `Район (${lat.toFixed(2)}, ${lng.toFixed(2)})`};
       localStorage.setItem('mayak_radar_loc', JSON.stringify(myLoc));
-      window.closeModal('cityModal');
+      closeModal('cityModal');
       render();
       if(!silent) toast('GPS-точка: ' + myLoc.name);
     }, () => {
       if(!silent) toast('GPS отключён, выберите город вручную');
-    }, {enableHighAccuracy:true, timeout:8000});
+    }, {enableHighAccuracy:true, timeout:8000, maximumAge:60000});
   }
 
-  window.detectGPS = detectGPS;
-  window.closeModal = id => document.getElementById(id).classList.remove('open');
-  window.applyManualCity = () => {
-    const val = document.getElementById('manualCity').value.trim();
-    const found = CITIES.find(c => c.n.toLowerCase() === val.toLowerCase());
+  function applyManualCity(){
+    const norm = s => s.trim().toLowerCase().replace(/ё/g, 'е');
+    const val = norm(document.getElementById('manualCity').value);
+    const found = CITIES.find(c => norm(c.n) === val);
     if(!found){ toast('Выберите населённый пункт из списка'); return; }
     myLoc = {lat: found.lat, lng: found.lng, name: found.n};
     localStorage.setItem('mayak_radar_loc', JSON.stringify(myLoc));
-    window.closeModal('cityModal');
+    closeModal('cityModal');
     render();
     toast('Точка: ' + found.n);
-  };
+  }
 
   document.addEventListener('click', async e => {
+    const closeBtn = e.target.closest('[data-close]');
+    if(closeBtn){
+      closeModal(closeBtn.dataset.close);
+      return;
+    }
+    if(e.target.classList.contains('modal')){
+      e.target.classList.remove('open');
+      return;
+    }
     const blip = e.target.closest('[data-hl]');
     if(blip){
       const el = document.getElementById('card-' + blip.dataset.hl);
@@ -651,14 +716,17 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
     }
     const nickBtn = e.target.closest('.btn-nick');
     if(nickBtn){
-      navigator.clipboard?.writeText(nickBtn.dataset.nick);
-      toast(`Ник ${nickBtn.dataset.nick} (${nickBtn.dataset.net}) скопирован!`);
+      const ok = await copyTextSafe(nickBtn.dataset.nick);
+      toast(ok ? `Ник ${nickBtn.dataset.nick} (${nickBtn.dataset.net}) скопирован!` : `Ник: ${nickBtn.dataset.nick}`);
       return;
     }
     const delBtn = e.target.closest('[data-del]');
     if(delBtn){
       const id = String(delBtn.dataset.del);
-      saveSignedCache(getCache().filter(s => String(s.id) !== id));
+      const alive = readAliveCache();
+      const target = alive.find(s => String(s.id) === id);
+      if(!target || !target.mine) return;
+      saveSignedCache(alive.filter(s => String(s.id) !== id));
       render();
       toast('Маяк погашен');
       deleteBeaconFromFirebase(id);
@@ -670,16 +738,30 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
       hiddenMap[String(hideBtn.dataset.hide)] = Number(hideBtn.dataset.exp) || (Date.now() + 2*3600000);
       localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenMap));
       render();
-      toast('Карточка убрана');
+      toast('Карточка скрыта');
     }
   });
 
-  document.getElementById('locBtn').onclick = () => document.getElementById('cityModal').classList.add('open');
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){
+      document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+
+  document.getElementById('locBtn').onclick = () => {
+    document.getElementById('manualCity').value = '';
+    document.getElementById('cityModal').classList.add('open');
+  };
+  document.getElementById('gpsDetectBtn').onclick = () => detectGPS(false);
+  document.getElementById('saveCityBtn').onclick = applyManualCity;
   document.getElementById('syncBtn').onclick = () => syncCache(true);
+
   document.getElementById('openAdd').onclick = () => {
     document.getElementById('fPlace').value = myLoc.name;
     const savedNick = localStorage.getItem('mayak_nick');
+    const savedNet = localStorage.getItem('mayak_net');
     if(savedNick) document.getElementById('fNick').value = savedNick;
+    if(savedNet === 'vk' || savedNet === 'max') document.getElementById('fNet').value = savedNet;
     document.getElementById('addModal').classList.add('open');
   };
 
@@ -687,6 +769,8 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
     const title = document.getElementById('fTitle').value.trim();
     const desc = document.getElementById('fDesc').value.trim();
     const nick = document.getElementById('fNick').value.trim();
+    const net = document.getElementById('fNet').value === 'vk' ? 'vk' : 'max';
+
     if(!title || !nick){ toast('Заполните заголовок и ник'); return; }
 
     const err = hasForbiddenContact(nick) || hasForbiddenContact(title) || hasForbiddenContact(desc);
@@ -703,8 +787,8 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
       return;
     }
 
-    const list = getCache();
-    const currentMine = list.filter(s => s.mine);
+    const aliveList = readAliveCache();
+    const currentMine = aliveList.filter(s => s.mine);
     if(currentMine.length >= 3){
       toast('🛡 Лимит: не более 3 активных маяков одновременно');
       return;
@@ -715,6 +799,7 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
     }
 
     localStorage.setItem('mayak_nick', nick);
+    localStorage.setItem('mayak_net', net);
     lastPostTs = now;
     localStorage.setItem('mayak_last_post', String(lastPostTs));
 
@@ -729,7 +814,7 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
       title: title.slice(0, 55),
       desc: desc.slice(0, 250),
       place: (document.getElementById('fPlace').value.trim() || myLoc.name).slice(0, 60),
-      net: document.getElementById('fNet').value === 'vk' ? 'vk' : 'max',
+      net,
       nick,
       lat: fuzzCoord(myLoc.lat),
       lng: fuzzCoord(myLoc.lng),
@@ -738,17 +823,17 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
       queued: true
     };
 
-    list.unshift(newItem);
-    saveSignedCache(list);
+    aliveList.unshift(newItem);
+    saveSignedCache(aliveList);
     document.getElementById('fTitle').value = '';
     document.getElementById('fDesc').value = '';
-    window.closeModal('addModal');
+    closeModal('addModal');
     render();
 
     if(getNetQuality() !== 'off'){
       try{
         await pushBeaconToFirebase(newItem);
-        const updated = getCache().map(s => String(s.id) === String(newItem.id) ? {...s, queued: false} : s);
+        const updated = readAliveCache().map(s => String(s.id) === String(newItem.id) ? {...s, queued: false} : s);
         saveSignedCache(updated);
         fbError = false;
         lastSyncTs = Date.now();
@@ -785,6 +870,12 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
 
   window.addEventListener('online', () => syncCache(false));
   window.addEventListener('offline', updateNetUI);
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState === 'visible'){
+      render();
+      syncCache(false);
+    }
+  });
 
   const installBtn = document.getElementById('installBtn');
   window.addEventListener('beforeinstallprompt', e => {
