@@ -1,0 +1,19 @@
+{
+  "name": "МАЯК — локальный гео-радар",
+  "short_name": "МАЯК",
+  "description": "Локальный гео-радар взаимопомощи, попутчиков и обмена поблизости",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
