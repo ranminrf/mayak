@@ -78,10 +78,10 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
 .c-place{font-size:13px;color:#94a3b8;margin-bottom:10px;display:flex;align-items:center;gap:5px}
 .c-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #1e293b;padding-top:10px}
 .c-timer{font-size:12px;color:#fbbf24;font-weight:600;white-space:nowrap}
-.c-actions{display:flex;gap:6px;align-items:center}
-.btn-nick{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:none;padding:8px 12px;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer}
+.c-actions{display:flex;gap:6px;align-items:center;min-width:0}
+.btn-nick{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:none;padding:8px 12px;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn-nick:active{opacity:.85}
-.btn-del{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.35);padding:7px 10px;border-radius:11px;font-size:12px;font-weight:600;cursor:pointer}
+.btn-del{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.35);padding:7px 10px;border-radius:11px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0}
 .btn-del:active{background:rgba(239,68,68,.28)}
 
 .bottom-bar{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;z-index:100;max-width:536px;margin:0 auto}
@@ -98,6 +98,7 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
 .fld input,.fld select,.fld textarea{width:100%;background:#1e293b;border:1px solid #334155;border-radius:11px;padding:11px;color:#fff;font-size:15px;outline:none}
 .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:#38bdf8}
 .fld textarea{height:76px;resize:none}
+.fld-hint{font-size:11px;color:#64748b;margin-top:4px;line-height:1.35}
 .note-box{font-size:12px;color:#93c5fd;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.28);padding:8px 10px;border-radius:10px;margin-bottom:12px}
 .toast{position:fixed;top:calc(68px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:300;background:#10b981;color:#022c22;font-weight:800;padding:8px 16px;border-radius:20px;font-size:13px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.5);max-width:90vw;text-align:center}
 </style>
@@ -221,18 +222,10 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
       <label for="fPlace">Улица или ориентир (не точный дом)</label>
       <input id="fPlace" maxlength="60" placeholder="Напр.: Центр, район автостанции">
     </div>
-    <div style="display:flex;gap:8px">
-      <div class="fld" style="flex:1">
-        <label for="fNet">Мессенджер</label>
-        <select id="fNet">
-          <option value="max" selected>MAX</option>
-          <option value="vk">ВКонтакте</option>
-        </select>
-      </div>
-      <div class="fld" style="flex:1.4">
-        <label for="fNick">Ник (без телефонов и ссылок)</label>
-        <input id="fNick" maxlength="32" placeholder="@username">
-      </div>
+    <div class="fld">
+      <label for="fNick">Контакт: ник ВК или код приглашения MAX (без телефонов)</label>
+      <input id="fNick" maxlength="48" placeholder="@ivan_vk или код MAX из QR-приглашения">
+      <div class="fld-hint">Для ВК укажите @ник. Для MAX скопируйте код приглашения из профиля (номера телефонов блокируются).</div>
     </div>
     <div class="fld">
       <label for="fTtl">Время жизни сигнала</label>
@@ -311,6 +304,23 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
   let fbError = false;
   let deferredPrompt = null;
 
+  function normalizeContactInput(raw){
+    let val = String(raw || '').trim();
+    const maxMatch = val.match(/^(?:https?:\/\/)?(?:www\.)?max\.ru\/u\/([a-zA-Z0-9_-]{4,40})\/?$/i);
+    if(maxMatch) return {val: maxMatch[1], net: 'max'};
+    const vkMatch = val.match(/^(?:https?:\/\/)?(?:www\.)?vk\.com\/([a-zA-Z0-9_.]{3,32})\/?$/i);
+    if(vkMatch) return {val: '@' + vkMatch[1], net: 'vk'};
+    if(val.startsWith('@')) return {val, net: 'vk'};
+    return {val, net: 'contact'};
+  }
+
+  function formatContactBadge(s){
+    const raw = String(s.nick || '').trim();
+    if(s.net === 'vk' || raw.startsWith('@')) return {label: 'ВК', text: raw};
+    if(s.net === 'max') return {label: 'MAX', text: raw};
+    return {label: 'Контакт', text: raw};
+  }
+
   function calcSig(raw){
     let h1 = 0x811c9dc5, h2 = 0x1b873593;
     const s = SALT + raw;
@@ -376,7 +386,7 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
   function hasForbiddenContact(txt){
     const low = String(txt || '').toLowerCase();
     if(low.replace(/\D/g, '').length >= 7) return 'Номера телефонов запрещены';
-    if(/(https?:\/\/|www\.|t\.me|vk\.com|wa\.me|@[\w.]+\.(ru|com|net|org))/i.test(low)) return 'Внешние ссылки запрещены';
+    if(/(https?:\/\/|www\.|t\.me|vk\.com|wa\.me|max\.ru|@[\w.]+\.(ru|com|net|org))/i.test(low)) return 'Внешние ссылки запрещены';
     const wordDigits = low.match(/(ноль|один|два|три|четыре|пять|шесть|семь|восемь|девять|девятьсот)/g);
     if(wordDigits && wordDigits.length >= 5) return 'Замаскированный номер телефона запрещён';
     return '';
@@ -451,7 +461,7 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
       title: s.title,
       desc: s.desc,
       place: s.place,
-      net: s.net,
+      net: s.net || 'contact',
       nick: s.nick,
       lat: s.lat,
       lng: s.lng,
@@ -532,8 +542,8 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
             title: String(val.title || '').slice(0, 55),
             desc: String(val.desc || '').slice(0, 250),
             place: String(val.place || '').slice(0, 60),
-            net: val.net === 'vk' ? 'vk' : 'max',
-            nick: String(val.nick || '').slice(0, 32),
+            net: ['vk', 'max', 'contact'].includes(val.net) ? val.net : 'contact',
+            nick: String(val.nick || '').slice(0, 48),
             lat: Number(val.lat) || 0,
             lng: Number(val.lng) || 0,
             exp: val.exp,
@@ -623,7 +633,7 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
 
     feed.innerHTML = list.map(s => {
       const c = CATS[s.cat] || CATS.ride;
-      const netLabel = s.net === 'vk' ? 'ВКонтакте' : 'MAX';
+      const badge = formatContactBadge(s);
       const stBadge = s.queued
         ? `<span class="st-tag st-queue">⏳ В очереди</span>`
         : `<span class="st-tag st-live">🌐 В эфире</span>`;
@@ -642,7 +652,7 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
         <div class="c-foot">
           <span class="c-timer">⏳ ${fmtLeft(s.exp)}</span>
           <div class="c-actions">
-            <button type="button" class="btn-nick" data-nick="${esc(s.nick)}" data-net="${netLabel}">📋 ${netLabel}: ${esc(s.nick)}</button>
+            <button type="button" class="btn-nick" data-nick="${esc(badge.text)}" data-net="${esc(badge.label)}" title="Скопировать контакт">📋 ${esc(badge.label)}: ${esc(badge.text)}</button>
             ${s.mine ? `<button type="button" class="btn-del" data-del="${esc(s.id)}" title="Погасить свой маяк" aria-label="Погасить свой маяк">🗑</button>` : ''}
           </div>
         </div>
@@ -717,7 +727,7 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
     const nickBtn = e.target.closest('.btn-nick');
     if(nickBtn){
       const ok = await copyTextSafe(nickBtn.dataset.nick);
-      toast(ok ? `Ник ${nickBtn.dataset.nick} (${nickBtn.dataset.net}) скопирован!` : `Ник: ${nickBtn.dataset.nick}`);
+      toast(ok ? `Скопировано (${nickBtn.dataset.net}): ${nickBtn.dataset.nick}` : `Контакт: ${nickBtn.dataset.nick}`);
       return;
     }
     const delBtn = e.target.closest('[data-del]');
@@ -759,25 +769,26 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
   document.getElementById('openAdd').onclick = () => {
     document.getElementById('fPlace').value = myLoc.name;
     const savedNick = localStorage.getItem('mayak_nick');
-    const savedNet = localStorage.getItem('mayak_net');
     if(savedNick) document.getElementById('fNick').value = savedNick;
-    if(savedNet === 'vk' || savedNet === 'max') document.getElementById('fNet').value = savedNet;
     document.getElementById('addModal').classList.add('open');
   };
 
   document.getElementById('saveBtn').onclick = async () => {
     const title = document.getElementById('fTitle').value.trim();
     const desc = document.getElementById('fDesc').value.trim();
-    const nick = document.getElementById('fNick').value.trim();
-    const net = document.getElementById('fNet').value === 'vk' ? 'vk' : 'max';
+    const rawContact = document.getElementById('fNick').value.trim();
 
-    if(!title || !nick){ toast('Заполните заголовок и ник'); return; }
+    if(!title || !rawContact){ toast('Заполните заголовок и контакт'); return; }
+
+    const parsed = normalizeContactInput(rawContact);
+    const nick = parsed.val;
+    const net = parsed.net;
 
     const err = hasForbiddenContact(nick) || hasForbiddenContact(title) || hasForbiddenContact(desc);
     if(err){ toast('🛡 ' + err); return; }
 
-    if(!/^[a-zA-Z0-9_@.-]{3,32}$/.test(nick)){
-      toast('🛡 Некорректный формат ника');
+    if(!/^[a-zA-Z0-9_@.-]{3,48}$/.test(nick)){
+      toast('🛡 Укажите @ник ВК или код приглашения MAX (латиница, цифры, _ - .)');
       return;
     }
 
@@ -799,7 +810,6 @@ body{background:#070b14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
     }
 
     localStorage.setItem('mayak_nick', nick);
-    localStorage.setItem('mayak_net', net);
     lastPostTs = now;
     localStorage.setItem('mayak_last_post', String(lastPostTs));
 
